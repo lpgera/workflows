@@ -1,0 +1,33 @@
+name: Update browserslist database
+
+on:
+  workflow_call:
+
+jobs:
+  browserslist-update:
+    runs-on: ubuntu-latest
+    # The calling job has to grant this permission as well
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup node.js
+        uses: volta-cli/action@v5
+
+      - name: Run browserslist update
+        run: npm run browserslist-update
+
+      - name: Commit and push changes
+        run: |
+          if [[ -z "$(git status --porcelain)" ]]; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          git commit -m "update browserslist database"
+          git push
